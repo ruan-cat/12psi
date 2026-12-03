@@ -1,7 +1,7 @@
 .DS_Store
 node_modules
 /dist
-pnpm-lock.yaml
+# pnpm-lock.yaml 必须提交，云端格式化工作流靠它做 pnpm 缓存和冻结安装。
 package-lock.json
 
 # local env files
