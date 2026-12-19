@@ -3,3 +3,7 @@ allowBuilds:
   core-js-pure: true
   ejs: true
   simple-git-hooks: false
+
+# pnpm 12：VS Code rumdl 扩展从根 node_modules/@rumdl/cli-<平台> 发现二进制。
+publicHoistPattern:
+  - "@rumdl/cli-*"
