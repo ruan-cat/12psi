@@ -1,48 +1,57 @@
 <template>
-	<el-date-picker ref="datePicker" v-model="value" type="date" :editable="false" :clearable="false" @change="change" value-format="yyyy-MM-dd" placeholder="点击选择"></el-date-picker>
+	<el-date-picker
+		ref="datePicker"
+		v-model="value"
+		type="date"
+		:editable="false"
+		:clearable="false"
+		@change="change"
+		value-format="yyyy-MM-dd"
+		placeholder="点击选择"
+	></el-date-picker>
 </template>
 <script>
-	//内容组件|有效期|生产日期
-	import Vue from 'vue';
-    export default Vue.extend({
-        name: 'Validity',
-        data() {
-            return {
-                value: ''
-            }
-        },
-        created(){
-			this.value = this.params.value;
-        },
-		computed: {
-			hasData(){
-				let data=this.params.node.data;
-				if(data.hasOwnProperty('validityType') && data.validityType){
-					return true;
-				}else{
-					return false;
-				}
-			},
+//内容组件|有效期|生产日期
+import Vue from "vue";
+export default Vue.extend({
+	name: "Validity",
+	data() {
+		return {
+			value: "",
+		};
+	},
+	created() {
+		this.value = this.params.value;
+	},
+	computed: {
+		hasData() {
+			let data = this.params.node.data;
+			if (data.hasOwnProperty("validityType") && data.validityType) {
+				return true;
+			} else {
+				return false;
+			}
 		},
-        methods:{
-			change(){
-				this.params.api.stopEditing();
-			},
-			//返回内容
-            getValue(){
-				return this.value;
-            },
-			//编辑状态
-			isCancelBeforeStart() {
-				return !this.hasData;
-			}
-        },
-		mounted() {
-			if(this.hasData){
-				this.$refs.datePicker.pickerVisible=true;
-			}
+	},
+	methods: {
+		change() {
+			this.params.api.stopEditing();
+		},
+		//返回内容
+		getValue() {
+			return this.value;
+		},
+		//编辑状态
+		isCancelBeforeStart() {
+			return !this.hasData;
+		},
+	},
+	mounted() {
+		if (this.hasData) {
+			this.$refs.datePicker.pickerVisible = true;
 		}
-    })
+	},
+});
 </script>
 <style scoped>
 	.el-date-editor{

@@ -2,7 +2,7 @@
 	<div class="batch area">
 		<div class="layout">
 			<el-popover ref="searchPopover" popper-class="searchPopover" placement="bottom-start">
-				<el-form class="searchFrom" ref="searchFrom"  inline>
+				<el-form class="searchFrom" ref="searchFrom" inline>
 					<el-form-item>
 						<el-input placeholder="请输入商品名称" v-model="searchFrom.name" clearable></el-input>
 					</el-form-item>
@@ -13,7 +13,12 @@
 						<el-input placeholder="请输入批次号码" v-model="searchFrom.batch" clearable></el-input>
 					</el-form-item>
 					<el-form-item>
-						<el-date-picker v-model="searchFrom.time" placeholder="请选择生产日期" value-format="yyyy-MM-dd" type="date"></el-date-picker>
+						<el-date-picker
+							v-model="searchFrom.time"
+							placeholder="请选择生产日期"
+							value-format="yyyy-MM-dd"
+							type="date"
+						></el-date-picker>
 					</el-form-item>
 					<el-form-item>
 						<el-input placeholder="请输入商品型号" v-model="searchFrom.spec" clearable></el-input>
@@ -26,12 +31,12 @@
 							<template v-for="brand in store.sys.brand">
 								<el-option :label="brand" :value="brand"></el-option>
 							</template>
-						  </el-select>
+						</el-select>
 					</el-form-item>
 					<el-form-item>
 						<el-input placeholder="请输入商品条码" v-model="searchFrom.code" clearable></el-input>
 					</el-form-item>
-					<el-form-item>						
+					<el-form-item>
 						<el-select v-model="searchFrom.warehouse" placeholder="请选择仓库信息" multiple collapse-tags>
 							<template v-for="warehouse in store.warehouse">
 								<el-option :label="warehouse.name" :value="warehouse.id"></el-option>
@@ -45,7 +50,7 @@
 						</el-select>
 					</el-form-item>
 					<el-divider></el-divider>
-					<el-button class="searchBtn" icon="el-icon-search" @click="record(1)" ></el-button>
+					<el-button class="searchBtn" icon="el-icon-search" @click="record(1)"></el-button>
 				</el-form>
 				<el-button slot="reference" icon="el-icon-more"></el-button>
 			</el-popover>
@@ -57,13 +62,13 @@
 		<el-divider></el-divider>
 		<el-table
 			:data="tableData"
-			:tree-props="{children: 'attr'}"
+			:tree-props="{ children: 'attr' }"
 			row-key="key"
 			height="calc(100% - 90px)"
 			border
 			v-madeTable
 		>
-			<el-table-column prop="name" label="商品名称" align="left" width="220px" fixed="left"></el-table-column>	
+			<el-table-column prop="name" label="商品名称" align="left" width="220px" fixed="left"></el-table-column>
 			<el-table-column prop="summary" label="库存数量" align="center" width="120px"></el-table-column>
 			<el-table-column label="仓库" align="center">
 				<template v-for="column in tableColumn">
@@ -86,127 +91,141 @@
 				</template>
 			</el-table-column>
 		</el-table>
-		<el-pagination class="tablePagination" :current-page.sync="page.current" :total="page.total" :page-size.sync="page.size"
-		 :page-sizes="page.sizes" :pager-count="page.count" @size-change="record(1)" @current-change="record(0)" layout="prev,pager,next,jumper,sizes,total">
+		<el-pagination
+			class="tablePagination"
+			:current-page.sync="page.current"
+			:total="page.total"
+			:page-size.sync="page.size"
+			:page-sizes="page.sizes"
+			:pager-count="page.count"
+			@size-change="record(1)"
+			@current-change="record(0)"
+			layout="prev,pager,next,jumper,sizes,total"
+		>
 		</el-pagination>
-		<BatchDetail v-if="batchDetailDialog.show"  :condition="batchDetailDialog.condition" @destroy="batchDetailDialog.show=false"></BatchDetail>
-		
+		<BatchDetail
+			v-if="batchDetailDialog.show"
+			:condition="batchDetailDialog.condition"
+			@destroy="batchDetailDialog.show = false"
+		></BatchDetail>
 	</div>
 </template>
 <script>
-	import NodTree from "@/components/lib/NodTree";
-	import BatchDetail from "@/components/dialog/BatchDetail";
-	export default {
-		name: "Batch",
-		components: {
-			NodTree,
-			BatchDetail
+import NodTree from "@/components/lib/NodTree";
+import BatchDetail from "@/components/dialog/BatchDetail";
+export default {
+	name: "Batch",
+	components: {
+		NodTree,
+		BatchDetail,
+	},
+	data() {
+		return {
+			searchFrom: {
+				name: "",
+				number: "",
+				batch: "",
+				time: "",
+				spec: "",
+				category: null,
+				brand: "",
+				code: "",
+				warehouse: [],
+				state: 0,
+			},
+			tableData: [],
+			tableColumn: [],
+			page: {
+				current: 1,
+				total: 0,
+				size: 30,
+				sizes: [30, 60, 90, 150, 300],
+				count: 5,
+			},
+			batchDetailDialog: {
+				show: false,
+				condition: {},
+			},
+		};
+	},
+	created() {
+		this.record(1); //获取数据
+	},
+	computed: {
+		//读取数据中心
+		store() {
+			return this.$store.state;
 		},
-		data() {
-			return {
-				searchFrom: {
-					name: "",
-					number:"",
-					batch:"",
-					time:"",
-					spec:"",
-					category:null,
-					brand:"",
-					code:"",
-					warehouse:[],
-					state:0
+	},
+	methods: {
+		//获取数据
+		record(page) {
+			page == 0 || (this.page.current = page);
+			let parm = Object.assign(
+				{
+					page: this.page.current,
+					limit: this.page.size,
 				},
-				tableData: [],
-				tableColumn:[],
-				page: {
-					current: 1,
-					total: 0,
-					size: 30,
-					sizes: [30, 60, 90, 150, 300],
-					count: 5
-				},
-				batchDetailDialog:{
-					show:false,
-					condition:{}
+				this.searchFrom,
+			);
+			this.$axios.post("batch/record", parm).then((result) => {
+				if (result.state == "success") {
+					this.tableData = result.info;
+					this.tableColumn = result.column;
+					this.page.total = result.count;
+					this.$refs["searchPopover"].showPopper = false;
+				} else if (result.state == "error") {
+					this.$message({
+						type: "warning",
+						message: result.info,
+					});
+				} else {
+					this.$message({
+						type: "error",
+						message: "[ ERROR ] 服务器响应超时!",
+					});
+				}
+			});
+		},
+		//导出数据
+		exports() {
+			this.$message({
+				type: "success",
+				message: "[ 导出数据 ] 请求中...",
+			});
+			let parm = this.$lib.objToParm(this.searchFrom, true);
+			setTimeout(() => {
+				window.open(this.$base.web + "batch/exports?" + parm);
+			}, 1000);
+		},
+		//批次详情
+		showBatchDetail(row) {
+			let obj = {
+				batch: [],
+				warehouse: this.tableColumn.map((item) => item.id),
+			};
+			let fun = (node) => {
+				if (node.hasOwnProperty("attr")) {
+					for (let item of node.attr) fun(item);
+				} else {
+					obj.batch.push(node.batch);
 				}
 			};
+			fun(row); //递归提取数据
+			this.batchDetailDialog.condition = obj;
+			this.batchDetailDialog.show = true;
 		},
-		created() {
-			this.record(1); //获取数据
+		//页面刷新
+		reload() {
+			this.$bus.emit("homeReload", this.$options.name);
+			this.$message({
+				type: "success",
+				message: "页面刷新成功!",
+			});
 		},
-		computed: {
-			//读取数据中心
-			store() {
-				return this.$store.state;
-			}
-		},
-		methods: {
-			//获取数据
-			record(page) {
-				page==0||(this.page.current=page);
-				let parm = Object.assign({
-					page: this.page.current,
-					limit: this.page.size
-				}, this.searchFrom);
-				this.$axios.post("batch/record", parm).then(result => {
-					if (result.state == "success") {
-						this.tableData = result.info;
-						this.tableColumn=result.column;
-						this.page.total = result.count;
-						this.$refs["searchPopover"].showPopper = false;
-					} else if (result.state == "error") {
-						this.$message({
-							type: "warning",
-							message: result.info
-						});
-					} else {
-						this.$message({
-							type: "error",
-							message: "[ ERROR ] 服务器响应超时!"
-						});
-					}
-				});
-			},
-			//导出数据
-			exports(){
-				this.$message({
-					type: "success",
-					message: "[ 导出数据 ] 请求中..."
-				});
-				let parm=this.$lib.objToParm(this.searchFrom,true);
-				setTimeout(() => {
-					window.open(this.$base.web+'batch/exports?'+parm)
-				}, 1000);
-			},
-			//批次详情
-			showBatchDetail(row){
-				let obj={
-					batch:[],
-					warehouse:this.tableColumn.map(item=>item.id)
-				};
-				let fun=(node)=>{
-					if(node.hasOwnProperty('attr')){
-						for(let item of node.attr) fun(item);
-					}else{
-						obj.batch.push(node.batch);
-					}
-				};
-				fun(row);//递归提取数据
-				this.batchDetailDialog.condition=obj;
-				this.batchDetailDialog.show=true;
-			},
-			//页面刷新
-			reload() {
-				this.$bus.emit('homeReload',this.$options.name);
-				this.$message({
-					type: "success",
-					message: "页面刷新成功!"
-				});
-			}
-		}
-	};
+	},
+};
 </script>
-
 
 <style scoped>
 	.layout {

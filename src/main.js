@@ -15,7 +15,7 @@ import store from "@/config/store"; //数据中心
 import router from "@/config/router"; //路由配置
 Vue.config.productionTip = false;
 new Vue({
-  router,
-  store,
-  render: (h) => h(App),
+	router,
+	store,
+	render: (h) => h(App),
 }).$mount("#app");

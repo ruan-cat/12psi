@@ -3,7 +3,12 @@
 		<el-dialog :visible.sync="dialog" title="序列号" width="460px" @closed="close" :append-to-body="true" v-madeDialog>
 			<el-tabs v-model="active">
 				<el-tab-pane label="常规录入" name="base">
-					<el-input v-model="source.serial" placeholder="扫码录入或手动录入"  @keydown.enter.native="addSerial" clearable>
+					<el-input
+						v-model="source.serial"
+						placeholder="扫码录入或手动录入"
+						@keydown.enter.native="addSerial"
+						clearable
+					>
 						<template slot="append">
 							<span @click="addSerial">添加</span>
 						</template>
@@ -38,7 +43,12 @@
 					</el-pagination>
 				</el-tab-pane>
 				<el-tab-pane label="批量录入" name="batch">
-					<el-input type="textarea" :rows="3" placeholder="扫码录入或手动录入|每行一条" v-model="source.serials"></el-input>
+					<el-input
+						type="textarea"
+						:rows="3"
+						placeholder="扫码录入或手动录入|每行一条"
+						v-model="source.serials"
+					></el-input>
 					<el-button class="rowBtn" @click="addSerials" type="info">批量添加</el-button>
 				</el-tab-pane>
 				<el-tab-pane label="自动生成" name="auto">
@@ -90,202 +100,206 @@
 	</div>
 </template>
 <script>
-	export default {
-		name: "Snu",
-		props: {
-			config:{
-				required: true,
-				type: Object
-			}
+export default {
+	name: "Snu",
+	props: {
+		config: {
+			required: true,
+			type: Object,
 		},
-		data() {
-			return {
-				dialog:true,
-				active:'base',
-				source:{
-					serial:'',
-					serials:'',
-					record:{
-						data:[],
-						selection:[],
-						page:{
-							current: 1,
-							total: 0,
-							size: 30,
-							sizes: [30, 60, 90, 150, 300],
-							count: 5
-						}
-					},
-					auto:{
-						text:'SN',
-						start:1,
-						plus:1,
-						count:1,
+	},
+	data() {
+		return {
+			dialog: true,
+			active: "base",
+			source: {
+				serial: "",
+				serials: "",
+				record: {
+					data: [],
+					selection: [],
+					page: {
+						current: 1,
+						total: 0,
+						size: 30,
+						sizes: [30, 60, 90, 150, 300],
+						count: 5,
 					},
 				},
-				tableData:[],
+				auto: {
+					text: "SN",
+					start: 1,
+					plus: 1,
+					count: 1,
+				},
+			},
+			tableData: [],
+		};
+	},
+	created() {
+		this.config.record.show && this.getSerial();
+		this.tableData = this.config.source.map((item) => {
+			return { serial: item };
+		});
+	},
+	methods: {
+		//添加数据
+		addSerial() {
+			if (this.$lib.validate("empty", this.source.serial)) {
+				this.$message({
+					type: "warning",
+					message: "录入内容不可为空!",
+				});
+			} else {
+				this.tableData.push({
+					serial: this.source.serial,
+				});
+				this.source.serial = "";
 			}
 		},
-		created() {
-			this.config.record.show&&this.getSerial();
-			this.tableData=this.config.source.map(item=>{
-				return {serial:item};
+		//批量添加数据
+		addSerials() {
+			let arr = this.source.serials.split(/[(\r\n)\r\n]+/).filter((item) => !this.$lib.validate("empty", item));
+			if (arr.length > 0) {
+				for (let item of arr) {
+					this.tableData.push({
+						serial: item,
+					});
+				}
+				this.source.serials = "";
+			} else {
+				this.$message({
+					type: "warning",
+					message: "批量录入内容不可为空!",
+				});
+			}
+		},
+		//获取数据
+		getSerial() {
+			let parm = Object.assign(
+				{
+					page: this.source.record.page.current,
+					limit: this.source.record.page.size,
+				},
+				this.config.condition,
+				this.config.record.parm,
+			);
+			this.$axios.post("service/getSerial", parm).then((result) => {
+				if (result.state == "success") {
+					this.source.record.data = result.info;
+					this.source.record.page.total = result.count;
+				} else if (result.state == "error") {
+					this.$message({
+						type: "warning",
+						message: result.info,
+					});
+				} else {
+					this.$message({
+						type: "error",
+						message: "[ ERROR ] 服务器响应超时!",
+					});
+				}
 			});
 		},
-		methods: {
-			//添加数据
-			addSerial(){
-				if(this.$lib.validate('empty',this.source.serial)){
-					this.$message({
-						type: "warning",
-						message: "录入内容不可为空!"
-					});
-				}else{
+		//行单击
+		rowClick(row) {
+			this.$refs.recordTable.toggleRowSelection(row);
+		},
+		//选中数据
+		selectionChange(parm) {
+			let data = [];
+			for (let parmVo of parm) {
+				data.push(parmVo.number);
+			}
+			this.source.record.selection = data;
+		},
+		//添加选中
+		addChoice() {
+			let selection = this.source.record.selection;
+			if (selection.length > 0) {
+				for (let item of selection) {
 					this.tableData.push({
-						serial:this.source.serial
-					});
-					this.source.serial="";
-				}
-			},
-			//批量添加数据
-			addSerials(){
-				let arr=this.source.serials.split(/[(\r\n)\r\n]+/).filter(item=>!this.$lib.validate("empty",item));
-				if(arr.length>0){
-					for (let item of arr) {
-						this.tableData.push({
-							serial:item
-						});
-					}
-					this.source.serials="";
-				}else{
-					this.$message({
-						type: "warning",
-						message: "批量录入内容不可为空!"
+						serial: item,
 					});
 				}
-			},
-			//获取数据
-			getSerial(){
-				let parm = Object.assign({
-					page: this.source.record.page.current,
-					limit: this.source.record.page.size
-				},this.config.condition,this.config.record.parm);
-				this.$axios.post("service/getSerial",parm).then(result => {
-					if (result.state == "success") {
-						this.source.record.data = result.info;
-						this.source.record.page.total = result.count;
-					} else if (result.state == "error") {
-						this.$message({
-							type: "warning",
-							message: result.info
-						});
-					} else {
-						this.$message({
-							type: "error",
-							message: "[ ERROR ] 服务器响应超时!"
-						});
-					}
+				this.$refs.recordTable.clearSelection();
+			} else {
+				this.$message({
+					type: "warning",
+					message: "您还未选择数据!",
 				});
-			},
-			//行单击
-			rowClick(row){
-				this.$refs.recordTable.toggleRowSelection(row);
-			},
-			//选中数据
-			selectionChange(parm) {
-				let data = [];
-				for (let parmVo of parm) {
-					data.push(parmVo.number);
-				}
-				this.source.record.selection=data;
-			},
-			//添加选中
-			addChoice(){
-				let selection = this.source.record.selection;
-				if(selection.length>0){
-					for (let item of selection) {
-						this.tableData.push({
-							serial:item
-						});
-					}
-					this.$refs.recordTable.clearSelection();
-				}else{
-					this.$message({
-						type: "warning",
-						message: "您还未选择数据!"
-					});
-				}
-			},
-			//批量生成数据
-			addAuto(){
-				if(!this.$lib.validate('integer',this.source.auto.start)){
-					this.$message({
-						type: "warning",
-						message: "起始号码不正确!"
-					});
-				}else if(!this.$lib.validate('integer',this.source.auto.plus)){
-					this.$message({
-						type: "warning",
-						message: "递增数量不正确!"
-					});
-				}else if(!this.$lib.validate('integer',this.source.auto.count)){
-					this.$message({
-						type: "warning",
-						message: "生成数量不正确!"
-					});
-				}else{
-					for (var i = 0; i < this.source.auto.count; i++) {
-						let mul=this.$calc.chain(this.source.auto.plus).multiply(i).done();
-						let number=this.$calc.chain(this.source.auto.start).add(mul).done();
-						this.tableData.push({
-							serial:this.source.auto.text+number
-						});
-					}
-				}
-			},
-			//删除表格数据
-			delSerial(index){
-				this.tableData.splice(index,1);
-			},
-			//清空序列号
-			clearSerial(){
-				this.tableData=[];
-			},
-			//保存序列号
-			save(){
-				if(this.tableData.length>0){
-					let serial=this.tableData.map(item=>item.serial);
-					for (var i = 0; i < serial.length; i++) {
-						if(!this.$lib.validate('serial',serial[i])){
-							this.$message({
-								type: "warning",
-								message: "序列号第"+(i+1)+"条不符合规则!"
-							});
-							return false;
-						}
-					}
-					if(this.$lib.distinct(serial).length==serial.length){
-						this.$emit('save',serial);
-						this.dialog=false;
-					}else{
-						this.$message({
-							type: "warning",
-							message: "序列号重复,请核实!"
-						});
-					}
-				}else{
-					this.$message({
-						type: "warning",
-						message: "序列号不可为空!"
-					});
-				}
-			},
-			//弹层关闭事件
-			close(){
-				this.$emit('destroy',true);
 			}
 		},
-	}
+		//批量生成数据
+		addAuto() {
+			if (!this.$lib.validate("integer", this.source.auto.start)) {
+				this.$message({
+					type: "warning",
+					message: "起始号码不正确!",
+				});
+			} else if (!this.$lib.validate("integer", this.source.auto.plus)) {
+				this.$message({
+					type: "warning",
+					message: "递增数量不正确!",
+				});
+			} else if (!this.$lib.validate("integer", this.source.auto.count)) {
+				this.$message({
+					type: "warning",
+					message: "生成数量不正确!",
+				});
+			} else {
+				for (var i = 0; i < this.source.auto.count; i++) {
+					let mul = this.$calc.chain(this.source.auto.plus).multiply(i).done();
+					let number = this.$calc.chain(this.source.auto.start).add(mul).done();
+					this.tableData.push({
+						serial: this.source.auto.text + number,
+					});
+				}
+			}
+		},
+		//删除表格数据
+		delSerial(index) {
+			this.tableData.splice(index, 1);
+		},
+		//清空序列号
+		clearSerial() {
+			this.tableData = [];
+		},
+		//保存序列号
+		save() {
+			if (this.tableData.length > 0) {
+				let serial = this.tableData.map((item) => item.serial);
+				for (var i = 0; i < serial.length; i++) {
+					if (!this.$lib.validate("serial", serial[i])) {
+						this.$message({
+							type: "warning",
+							message: "序列号第" + (i + 1) + "条不符合规则!",
+						});
+						return false;
+					}
+				}
+				if (this.$lib.distinct(serial).length == serial.length) {
+					this.$emit("save", serial);
+					this.dialog = false;
+				} else {
+					this.$message({
+						type: "warning",
+						message: "序列号重复,请核实!",
+					});
+				}
+			} else {
+				this.$message({
+					type: "warning",
+					message: "序列号不可为空!",
+				});
+			}
+		},
+		//弹层关闭事件
+		close() {
+			this.$emit("destroy", true);
+		},
+	},
+};
 </script>
 <style scoped>
 	.el-tabs{

@@ -2,7 +2,7 @@
 	<div class="serial area">
 		<div class="layout">
 			<el-popover ref="searchPopover" popper-class="searchPopover" placement="bottom-start">
-				<el-form class="searchFrom" ref="searchFrom"  inline>
+				<el-form class="searchFrom" ref="searchFrom" inline>
 					<el-form-item>
 						<el-input placeholder="请输入商品名称" v-model="searchFrom.name" clearable></el-input>
 					</el-form-item>
@@ -41,13 +41,13 @@
 							<template v-for="brand in store.sys.brand">
 								<el-option :label="brand" :value="brand"></el-option>
 							</template>
-						  </el-select>
+						</el-select>
 					</el-form-item>
 					<el-form-item>
 						<el-input placeholder="请输入商品条码" v-model="searchFrom.code" clearable></el-input>
 					</el-form-item>
 					<el-divider></el-divider>
-					<el-button class="searchBtn" icon="el-icon-search" @click="record(1)" ></el-button>
+					<el-button class="searchBtn" icon="el-icon-search" @click="record(1)"></el-button>
 				</el-form>
 				<el-button slot="reference" icon="el-icon-more"></el-button>
 			</el-popover>
@@ -59,7 +59,7 @@
 		<el-divider></el-divider>
 		<el-table
 			:data="tableData"
-			:tree-props="{children: 'attr'}"
+			:tree-props="{ children: 'attr' }"
 			row-key="key"
 			height="calc(100% - 90px)"
 			border
@@ -83,123 +83,138 @@
 				</template>
 			</el-table-column>
 		</el-table>
-		<el-pagination class="tablePagination" :current-page.sync="page.current" :total="page.total" :page-size.sync="page.size"
-		 :page-sizes="page.sizes" :pager-count="page.count" @size-change="record(1)" @current-change="record(0)" layout="prev,pager,next,jumper,sizes,total">
+		<el-pagination
+			class="tablePagination"
+			:current-page.sync="page.current"
+			:total="page.total"
+			:page-size.sync="page.size"
+			:page-sizes="page.sizes"
+			:pager-count="page.count"
+			@size-change="record(1)"
+			@current-change="record(0)"
+			layout="prev,pager,next,jumper,sizes,total"
+		>
 		</el-pagination>
-		<SerialDetail v-if="serialDetailDialog.show" :condition="serialDetailDialog.condition" @destroy="serialDetailDialog.show=false"></SerialDetail>
+		<SerialDetail
+			v-if="serialDetailDialog.show"
+			:condition="serialDetailDialog.condition"
+			@destroy="serialDetailDialog.show = false"
+		></SerialDetail>
 	</div>
 </template>
 <script>
-	import NodTree from "@/components/lib/NodTree";
-	import SerialDetail from "@/components/dialog/SerialDetail";
-	export default {
-		name: "Serial",
-		components: {
-			NodTree,
-			SerialDetail
+import NodTree from "@/components/lib/NodTree";
+import SerialDetail from "@/components/dialog/SerialDetail";
+export default {
+	name: "Serial",
+	components: {
+		NodTree,
+		SerialDetail,
+	},
+	data() {
+		return {
+			searchFrom: {
+				name: "",
+				number: "",
+				serial: "",
+				state: "",
+				warehouse: [],
+				batch: "",
+				spec: "",
+				category: null,
+				brand: "",
+				code: "",
+			},
+			tableData: [],
+			tableColumn: [],
+			page: {
+				current: 1,
+				total: 0,
+				size: 30,
+				sizes: [30, 60, 90, 150, 300],
+				count: 5,
+			},
+			serialDetailDialog: {
+				show: false,
+				condition: {},
+			},
+		};
+	},
+	created() {
+		this.record(1); //获取数据
+	},
+	computed: {
+		//读取数据中心
+		store() {
+			return this.$store.state;
 		},
-		data() {
-			return {
-				searchFrom: {
-					name: "",
-					number:"",
-					serial:"",
-					state:"",
-					warehouse:[],
-					batch:"",
-					spec:"",
-					category:null,
-					brand:"",
-					code:""
+	},
+	methods: {
+		//获取数据
+		record(page) {
+			page == 0 || (this.page.current = page);
+			let parm = Object.assign(
+				{
+					page: this.page.current,
+					limit: this.page.size,
 				},
-				tableData: [],
-				tableColumn:[],
-				page: {
-					current: 1,
-					total: 0,
-					size: 30,
-					sizes: [30, 60, 90, 150, 300],
-					count: 5
-				},
-				serialDetailDialog:{
-					show:false,
-					condition:{}
+				this.searchFrom,
+			);
+			this.$axios.post("serial/record", parm).then((result) => {
+				if (result.state == "success") {
+					this.tableData = result.info;
+					this.tableColumn = result.column;
+					this.page.total = result.count;
+					this.$refs["searchPopover"].showPopper = false;
+				} else if (result.state == "error") {
+					this.$message({
+						type: "warning",
+						message: result.info,
+					});
+				} else {
+					this.$message({
+						type: "error",
+						message: "[ ERROR ] 服务器响应超时!",
+					});
+				}
+			});
+		},
+		//导出数据
+		exports() {
+			this.$message({
+				type: "success",
+				message: "[ 导出数据 ] 请求中...",
+			});
+			let parm = this.$lib.objToParm(this.searchFrom, true);
+			setTimeout(() => {
+				window.open(this.$base.web + "serial/exports?" + parm);
+			}, 1000);
+		},
+		//序列详情
+		showSerialDetail(row) {
+			let obj = { serial: [] };
+			let fun = (node) => {
+				if (node.hasOwnProperty("attr")) {
+					for (let item of node.attr) fun(item);
+				} else {
+					obj.serial.push(node.serial);
 				}
 			};
+			fun(row); //递归提取数据
+			this.serialDetailDialog.condition = obj;
+			this.serialDetailDialog.show = true;
 		},
-		created() {
-			this.record(1); //获取数据
+		//页面刷新
+		reload() {
+			this.$bus.emit("homeReload", this.$options.name);
+			this.$message({
+				type: "success",
+				message: "页面刷新成功!",
+			});
 		},
-		computed: {
-			//读取数据中心
-			store() {
-				return this.$store.state;
-			}
-		},
-		methods: {
-			//获取数据
-			record(page) {
-				page==0||(this.page.current=page);
-				let parm = Object.assign({
-					page: this.page.current,
-					limit: this.page.size
-				}, this.searchFrom);
-				this.$axios.post("serial/record", parm).then(result => {
-					if (result.state == "success") {
-						this.tableData = result.info;
-						this.tableColumn=result.column;
-						this.page.total = result.count;
-						this.$refs["searchPopover"].showPopper = false;
-					} else if (result.state == "error") {
-						this.$message({
-							type: "warning",
-							message: result.info
-						});
-					} else {
-						this.$message({
-							type: "error",
-							message: "[ ERROR ] 服务器响应超时!"
-						});
-					}
-				});
-			},
-			//导出数据
-			exports(){
-				this.$message({
-					type: "success",
-					message: "[ 导出数据 ] 请求中..."
-				});
-				let parm=this.$lib.objToParm(this.searchFrom,true);
-				setTimeout(() => {
-					window.open(this.$base.web+'serial/exports?'+parm)
-				}, 1000);
-			},
-			//序列详情
-			showSerialDetail(row){
-				let obj={serial:[]};
-				let fun=(node)=>{
-					if(node.hasOwnProperty('attr')){
-						for(let item of node.attr) fun(item);
-					}else{
-						obj.serial.push(node.serial);
-					}
-				};
-				fun(row);//递归提取数据
-				this.serialDetailDialog.condition=obj;
-				this.serialDetailDialog.show=true;
-			},
-			//页面刷新
-			reload() {
-				this.$bus.emit('homeReload',this.$options.name);
-				this.$message({
-					type: "success",
-					message: "页面刷新成功!"
-				});
-			}
-		}
-	};
+	},
+};
 </script>
-
 
 <style scoped>
 	.layout {

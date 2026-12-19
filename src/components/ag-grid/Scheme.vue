@@ -1,33 +1,33 @@
 <template>
 	<div class="scheme">
 		<div class="title">
-			<span>{{title}}</span>
-			<el-tooltip placement="top" effect="light" :content="state?'扫码模式':'常规模式'">
+			<span>{{ title }}</span>
+			<el-tooltip placement="top" effect="light" :content="state ? '扫码模式' : '常规模式'">
 				<el-switch v-model="state" :width="24" @change="change"></el-switch>
 			</el-tooltip>
 		</div>
 	</div>
 </template>
 <script>
-	//头组件|模式切换
-	import Vue from 'vue';
-    export default Vue.extend({
-        name: 'Scheme',
-        data() {
-            return {
-				title:'',
-				state:false
-            }
-        },
-        created(){
-			this.title=this.params.dispose.title;
-        },
-        methods:{
-			change(){
-				this.$parent.$emit('schemeChange',this.state);
-			}
-        }
-    })
+//头组件|模式切换
+import Vue from "vue";
+export default Vue.extend({
+	name: "Scheme",
+	data() {
+		return {
+			title: "",
+			state: false,
+		};
+	},
+	created() {
+		this.title = this.params.dispose.title;
+	},
+	methods: {
+		change() {
+			this.$parent.$emit("schemeChange", this.state);
+		},
+	},
+});
 </script>
 <style scoped>
 	.scheme{

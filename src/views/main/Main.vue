@@ -1,39 +1,39 @@
 <template>
 	<div class="main">
 		<el-row :gutter="12">
-			<el-col :md="19" >
+			<el-col :md="19">
 				<el-row :gutter="12">
 					<el-col :md="24">
 						<el-card class="lattice">
 							<el-row :gutter="12">
 								<el-col :span="6">
 									<div class="group" @click="switchPage('mot')">
-										<b>{{lattice.sve.today}}</b>
-										<small>{{lattice.sve.yesterday}}%</small>
+										<b>{{ lattice.sve.today }}</b>
+										<small>{{ lattice.sve.yesterday }}%</small>
 										<p>日销售额</p>
 										<i class="ico el-icon-shopping-cart-full" attr="c1"></i>
 									</div>
 								</el-col>
 								<el-col :span="6">
 									<div class="group" @click="switchPage('mpt')">
-										<b>{{lattice.spt.today}}</b>
-										<small>{{lattice.spt.yesterday}}%</small>
+										<b>{{ lattice.spt.today }}</b>
+										<small>{{ lattice.spt.yesterday }}%</small>
 										<p>日销售毛利</p>
 										<i class="ico el-icon-money" attr="c2"></i>
 									</div>
 								</el-col>
 								<el-col :span="6">
 									<div class="group" @click="switchPage('wds')">
-										<b>{{lattice.nos.today}}</b>
-										<small>{{lattice.nos.yesterday}}%</small>
+										<b>{{ lattice.nos.today }}</b>
+										<small>{{ lattice.nos.yesterday }}%</small>
 										<p>日销售笔数</p>
 										<i class="ico el-icon-pie-chart" attr="c3"></i>
 									</div>
 								</el-col>
 								<el-col :span="6">
 									<div class="group" @click="switchPage('cbf')">
-										<b>{{lattice.fund.today}}</b>
-										<small>{{lattice.fund.yesterday}}%</small>
+										<b>{{ lattice.fund.today }}</b>
+										<small>{{ lattice.fund.yesterday }}%</small>
 										<p>日资金收入</p>
 										<i class="ico el-icon-coin" attr="c4"></i>
 									</div>
@@ -47,8 +47,10 @@
 								<span>常用功能</span>
 							</div>
 							<el-carousel class="carousel" :autoplay="false" arrow="never" height="180px">
-								<template v-if="often.length==0">
-									<p class="empty" @click="switchPage('often')"><i class="el-icon-thumb"></i>还未设置常用功能，点此前往。</p>
+								<template v-if="often.length == 0">
+									<p class="empty" @click="switchPage('often')">
+										<i class="el-icon-thumb"></i>还未设置常用功能，点此前往。
+									</p>
 								</template>
 								<template v-else>
 									<template v-for="vo of often">
@@ -57,7 +59,7 @@
 												<template v-for="v of vo">
 													<el-col :span="6">
 														<i class="ico el-icon-connection" @click="switchPage(v.key)"></i>
-														<span @click="switchPage(v.key)">{{v.name}}</span>
+														<span @click="switchPage(v.key)">{{ v.name }}</span>
 													</el-col>
 												</template>
 											</el-row>
@@ -76,42 +78,42 @@
 								<el-col :span="8">
 									<div class="item" @click="switchPage('goods')">
 										<span>商品总数</span>
-										<p>{{summary.goods}}</p>
+										<p>{{ summary.goods }}</p>
 										<i class="ico el-icon-goods"></i>
 									</div>
 								</el-col>
 								<el-col :span="8">
 									<div class="item" @click="switchPage('customer')">
 										<span>客户总数</span>
-										<p>{{summary.customer}}</p>
+										<p>{{ summary.customer }}</p>
 										<i class="ico el-icon-user"></i>
 									</div>
 								</el-col>
 								<el-col :span="8">
 									<div class="item" @click="switchPage('supplier')">
 										<span>供应商总数</span>
-										<p>{{summary.supplier}}</p>
+										<p>{{ summary.supplier }}</p>
 										<i class="ico el-icon-shopping-cart-full"></i>
 									</div>
 								</el-col>
 								<el-col :span="8">
 									<div class="item" @click="switchPage('stock')">
 										<span>库存总数</span>
-										<p>{{summary.room}}</p>
+										<p>{{ summary.room }}</p>
 										<i class="ico el-icon-pie-chart"></i>
 									</div>
 								</el-col>
 								<el-col :span="8">
 									<div class="item" @click="switchPage('stock')">
 										<span>库存预警</span>
-										<p>{{summary.rwg}}</p>
+										<p>{{ summary.rwg }}</p>
 										<i class="ico el-icon-document"></i>
 									</div>
 								</el-col>
 								<el-col :span="8">
 									<div class="item" @click="switchPage('batch')">
 										<span>保质期预警</span>
-										<p>{{summary.bwg}}</p>
+										<p>{{ summary.bwg }}</p>
 										<i class="ico el-icon-tickets"></i>
 									</div>
 								</el-col>
@@ -137,11 +139,11 @@
 								<span>资产数据</span>
 							</div>
 							<font>总资产</font>
-							<span>{{assets.all}}</span>
-							<p attr='c1' @click="switchPage('cbf')">资金余额:<b>{{assets.account}}</b>元</p>
-							<p attr='c2' @click="switchPage('wbs')">库存成本:<b>{{assets.rsy}}</b>元</p>
-							<p attr='c3' @click="switchPage('crs')">应收欠款:<b>{{assets.cas}}</b>元</p>
-							<p attr='c4' @click="switchPage('cps')">应付欠款:<b>{{assets.sas}}</b>元</p>
+							<span>{{ assets.all }}</span>
+							<p attr="c1" @click="switchPage('cbf')">资金余额:<b>{{ assets.account }}</b>元</p>
+							<p attr="c2" @click="switchPage('wbs')">库存成本:<b>{{ assets.rsy }}</b>元</p>
+							<p attr="c3" @click="switchPage('crs')">应收欠款:<b>{{ assets.cas }}</b>元</p>
+							<p attr="c4" @click="switchPage('cps')">应付欠款:<b>{{ assets.sas }}</b>元</p>
 						</el-card>
 					</el-col>
 					<el-col :md="16">
@@ -171,7 +173,7 @@
 					<div slot="header">
 						<span>公告信息</span>
 					</div>
-					<template v-if="notice==''">
+					<template v-if="notice == ''">
 						<div class="info" @click="switchPage('sys')">
 							<p class="empty">:) 点此设置公告信息</p>
 						</div>
@@ -187,17 +189,17 @@
 					<div>
 						<div class="group">
 							<div class="flex">
-								<span class="nums">{{load.cache.rate}}%</span>
+								<span class="nums">{{ load.cache.rate }}%</span>
 								<el-tooltip content="点击清空缓存" effect="light">
-									<span class="text" @click="clachCache">缓存量[{{load.cache.size}}M]</span>
+									<span class="text" @click="clachCache">缓存量[{{ load.cache.size }}M]</span>
 								</el-tooltip>
 							</div>
 							<el-progress :percentage="load.cache.rate" color="#5FB878" :show-text="false"></el-progress>
 						</div>
 						<div class="group">
 							<div class="flex">
-								<span class="nums">{{load.mysql.rate}}%</span>
-								<span class="text">数据量[{{load.mysql.size}}M]</span>
+								<span class="nums">{{ load.mysql.rate }}%</span>
+								<span class="text">数据量[{{ load.mysql.size }}M]</span>
 							</div>
 							<el-progress :percentage="load.mysql.rate" color="#5FB878" :show-text="false"></el-progress>
 						</div>
@@ -208,8 +210,10 @@
 						<span>客服支持</span>
 					</div>
 					<span>打开微信扫码或搜索点可云，享受7*12线上服务支持。</span>
-					<img src="/static/images/lib/wechat.png">
-					<el-link type="primary" :underline="false" :href="store.base.cdnSite+'/lib/package/desktop.zip'">下载桌面版框架程序</el-link>
+					<img src="/static/images/lib/wechat.png" />
+					<el-link type="primary" :underline="false" :href="store.base.cdnSite + '/lib/package/desktop.zip'"
+						>下载桌面版框架程序</el-link
+					>
 				</el-card>
 				<el-card class="run">
 					<div slot="header">
@@ -218,27 +222,27 @@
 					<table>
 						<tr>
 							<td>系统类型</td>
-							<td>{{run.os}}</td>
+							<td>{{ run.os }}</td>
 						</tr>
 						<tr>
 							<td>解译引擎</td>
-							<td>{{run.soft}}</td>
+							<td>{{ run.soft }}</td>
 						</tr>
 						<tr>
 							<td>PHP版本</td>
-							<td>{{run.php}}</td>
+							<td>{{ run.php }}</td>
 						</tr>
 						<tr>
 							<td>MYSQL版本</td>
-							<td>{{run.mysql}}</td>
+							<td>{{ run.mysql }}</td>
 						</tr>
 						<tr>
 							<td>通信协议</td>
-							<td>{{run.protocol}}</td>
+							<td>{{ run.protocol }}</td>
 						</tr>
 						<tr>
 							<td>程序版本</td>
-							<td>{{store.base.ver}}</td>
+							<td>{{ store.base.ver }}</td>
 						</tr>
 					</table>
 				</el-card>
@@ -247,142 +251,141 @@
 	</div>
 </template>
 <script>
-	var chart={};
-	import * as echarts from 'echarts';
-	export default {
-		name: "Main",
-		data() {
-			return {
-				lattice:{
-					sve:{today:0,yesterday:0},
-					spt:{today:0,yesterday:0},
-					nos:{today:0,yesterday:0},
-					fund:{today:0,yesterday:0}
-				},
-				summary:{
-					goods:0,
-					customer:0,
-					supplier:0,
-					room:0,
-					rwg:0,
-					bwg:0
-				},
-				assets:{
-					all:0,
-					account:0,
-					rsy:0,
-					cas:0,
-					sas:0
-				},
-				load:{
-					cache:{size:0,rate:0},
-					mysql:{size:0,rate:0}
-				},
-				run:{
-					'os':'',
-					'soft':'',
-					'php':'',
-					'mysql':'',
-					'protocol':''
-				},
-				option:[]
-			};
-		},
-		created() {
-			this.record();
-		},
-		mounted(){
-			this.initChart();
-		},
-		computed: {
-			//读取数据中心
-			store() {
-				return this.$store.state;
+var chart = {};
+import * as echarts from "echarts";
+export default {
+	name: "Main",
+	data() {
+		return {
+			lattice: {
+				sve: { today: 0, yesterday: 0 },
+				spt: { today: 0, yesterday: 0 },
+				nos: { today: 0, yesterday: 0 },
+				fund: { today: 0, yesterday: 0 },
 			},
-			often(){
-				return this.$lib.chunk(this.store.often,8);
+			summary: {
+				goods: 0,
+				customer: 0,
+				supplier: 0,
+				room: 0,
+				rwg: 0,
+				bwg: 0,
 			},
-			notice(){
-				return this.store.sys.notice.replace(/\n/g,"<br>");
-			}
+			assets: {
+				all: 0,
+				account: 0,
+				rsy: 0,
+				cas: 0,
+				sas: 0,
+			},
+			load: {
+				cache: { size: 0, rate: 0 },
+				mysql: { size: 0, rate: 0 },
+			},
+			run: {
+				os: "",
+				soft: "",
+				php: "",
+				mysql: "",
+				protocol: "",
+			},
+			option: [],
+		};
+	},
+	created() {
+		this.record();
+	},
+	mounted() {
+		this.initChart();
+	},
+	computed: {
+		//读取数据中心
+		store() {
+			return this.$store.state;
 		},
-		methods: {
-			//获取数据
-			record(){
-				this.$axios.post("main/record").then(result => {
+		often() {
+			return this.$lib.chunk(this.store.often, 8);
+		},
+		notice() {
+			return this.store.sys.notice.replace(/\n/g, "<br>");
+		},
+	},
+	methods: {
+		//获取数据
+		record() {
+			this.$axios.post("main/record").then((result) => {
+				if (result.state == "success") {
+					this.lattice = result.info.lattice;
+					this.summary = result.info.summary;
+					this.assets = result.info.assets;
+					this.option = result.info.option;
+					this.load = result.info.load;
+					this.run = result.info.run;
+					this.dataChartChange(0);
+					result.info.fund.series[0].itemStyle.color = (d) => {
+						return "#" + Math.floor(Math.random() * (256 * 256 * 256 - 1)).toString(16);
+					};
+					chart.fund.setOption(result.info.fund);
+				} else if (result.state == "error") {
+					this.$message({
+						type: "warning",
+						message: result.info,
+					});
+				} else {
+					this.$message({
+						type: "error",
+						message: "[ ERROR ] 服务器响应超时!",
+					});
+				}
+			});
+		},
+		//清空缓存
+		clachCache() {
+			this.$confirm("您确定要清除缓存数据吗?", "提示", {
+				confirmButtonText: "确定",
+				cancelButtonText: "取消",
+				type: "warning",
+			}).then(() => {
+				this.$axios.post("service/clachCache").then((result) => {
 					if (result.state == "success") {
-						this.lattice=result.info.lattice;
-						this.summary=result.info.summary;
-						this.assets=result.info.assets;
-						this.option=result.info.option;
-						this.load=result.info.load;
-						this.run=result.info.run;
-						this.dataChartChange(0);
-						result.info.fund.series[0].itemStyle.color=(d)=>{
-							return "#"+Math.floor(Math.random()*(256*256*256-1)).toString(16);
-						}
-						chart.fund.setOption(result.info.fund);
+						this.$bus.emit("homeReload", this.$options.name);
+						this.$message({
+							type: "success",
+							message: "清除缓存成功!",
+						});
 					} else if (result.state == "error") {
 						this.$message({
 							type: "warning",
-							message: result.info
+							message: result.info,
 						});
 					} else {
 						this.$message({
 							type: "error",
-							message: "[ ERROR ] 服务器响应超时!"
+							message: "[ ERROR ] 服务器响应超时!",
 						});
 					}
 				});
-			},
-			//清空缓存
-			clachCache(){
-				this.$confirm("您确定要清除缓存数据吗?", "提示", {
-					confirmButtonText: "确定",
-					cancelButtonText: "取消",
-					type: "warning"
-				}).then(() => {
-					this.$axios.post("service/clachCache").then(result => {
-						if (result.state == "success") {
-							this.$bus.emit('homeReload',this.$options.name);
-							this.$message({
-								type: "success",
-								message: "清除缓存成功!"
-							});
-							
-						} else if (result.state == "error") {
-							this.$message({
-								type: "warning",
-								message: result.info
-							});
-						} else {
-							this.$message({
-								type: "error",
-								message: "[ ERROR ] 服务器响应超时!"
-							});
-						}
-					});
-				});
-			},
-			//数据图表切换
-			dataChartChange(index){
-				chart.data.setOption(this.option[index],true);
-			},
-			//初始化报表
-			initChart(){
-				chart.data=echarts.init(document.getElementById('dataChart'));
-				chart.fund=echarts.init(document.getElementById('fundChart'));
-				window.onresize = ()=>{
-					chart.data.resize();
-					chart.fund.resize();
-				}
-			},
-			//切换页面
-			switchPage(key){
-				this.$bus.emit('switchPage',key,true);//切换页面
-			}
-		}
-	};
+			});
+		},
+		//数据图表切换
+		dataChartChange(index) {
+			chart.data.setOption(this.option[index], true);
+		},
+		//初始化报表
+		initChart() {
+			chart.data = echarts.init(document.getElementById("dataChart"));
+			chart.fund = echarts.init(document.getElementById("fundChart"));
+			window.onresize = () => {
+				chart.data.resize();
+				chart.fund.resize();
+			};
+		},
+		//切换页面
+		switchPage(key) {
+			this.$bus.emit("switchPage", key, true); //切换页面
+		},
+	},
+};
 </script>
 
 <style scoped>

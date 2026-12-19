@@ -1,173 +1,167 @@
 <template>
-  <div class="login">
-    <div class="box">
-      <div class="chunk">
-        <span>Welcome Login</span>
-        <p>{{ store.sys.company }}</p>
-      </div>
-      <div class="form">
-        <div class="title">
-          <span>{{ store.sys.name }}</span>
-          <small>化繁为简 · 为高效运作助力</small>
-        </div>
-        <el-form :model="form" :rules="rules" ref="form">
-          <el-form-item prop="user">
-            <el-input
-              size="medium"
-              type="text"
-              v-model="form.user"
-              prefix-icon="el-icon-user"
-              placeholder="请输入用户账号|手机号"
-              autofocus
-              clearable
-            ></el-input>
-          </el-form-item>
-          <el-form-item prop="pwd">
-            <el-input
-              size="medium"
-              type="password"
-              v-model="form.pwd"
-              prefix-icon="el-icon-lock"
-              placeholder="请输入用户密码"
-              show-password
-              clearable
-            ></el-input>
-          </el-form-item>
+	<div class="login">
+		<div class="box">
+			<div class="chunk">
+				<span>Welcome Login</span>
+				<p>{{ store.sys.company }}</p>
+			</div>
+			<div class="form">
+				<div class="title">
+					<span>{{ store.sys.name }}</span>
+					<small>化繁为简 · 为高效运作助力</small>
+				</div>
+				<el-form :model="form" :rules="rules" ref="form">
+					<el-form-item prop="user">
+						<el-input
+							size="medium"
+							type="text"
+							v-model="form.user"
+							prefix-icon="el-icon-user"
+							placeholder="请输入用户账号|手机号"
+							autofocus
+							clearable
+						></el-input>
+					</el-form-item>
+					<el-form-item prop="pwd">
+						<el-input
+							size="medium"
+							type="password"
+							v-model="form.pwd"
+							prefix-icon="el-icon-lock"
+							placeholder="请输入用户密码"
+							show-password
+							clearable
+						></el-input>
+					</el-form-item>
 
-          <el-button size="medium" type="primary" class="btn" @click="login"
-            >安全登录</el-button
-          >
-        </el-form>
-      </div>
-    </div>
-    <div class="footer">
-      ERP {{ store.base.ver }} | Copyright ©
-      <a :href="store.base.webSite" target="_blank">{{
-        store.base.copyright
-      }}</a>
-      <a href="https://beian.miit.gov.cn/" target="_blank">{{
-        store.sys.icp
-      }}</a>
-     
-      <a  style="height: 24px; margin-left: 10px;"  href='https://gitee.com/diankeyun/erp-community' target="_blank"><img src='https://gitee.com/diankeyun/erp-community/badge/star.svg?theme=dark' alt='star'></img></a>
-      
-    </div>
-  </div>
+					<el-button size="medium" type="primary" class="btn" @click="login">安全登录</el-button>
+				</el-form>
+			</div>
+		</div>
+		<div class="footer">
+			ERP {{ store.base.ver }} | Copyright ©
+			<a :href="store.base.webSite" target="_blank">{{ store.base.copyright }}</a>
+			<a href="https://beian.miit.gov.cn/" target="_blank">{{ store.sys.icp }}</a>
+
+			<a style="height: 24px; margin-left: 10px" href="https://gitee.com/diankeyun/erp-community" target="_blank"
+				><img src="https://gitee.com/diankeyun/erp-community/badge/star.svg?theme=dark" alt="star"
+			/></a>
+		</div>
+	</div>
 </template>
 <script>
 export default {
-  name: "Login",
-  data() {
-    return {
-      form: {
-        user: "",
-        pwd: "",
-        uuid: "",
-      },
-      rules: {
-        user: {
-          required: true,
-          message: "请输入用户账号|手机号",
-          trigger: "blur",
-        },
-        pwd: {
-          required: true,
-          message: "请输入用户密码",
-          trigger: "blur",
-        },
-      },
-    };
-  },
-  created() {
-    //获取运行数据
-    this.getCaptcha();
-    this.getRunData();
-  },
-  computed: {
-    store() {
-      return this.$store.state;
-    },
-  },
-  methods: {
-    getCaptcha() {
-      this.$axios.post("api/captcha", this.form).then((result) => {
-        if (result.state == "success") {
-          this.form.code = "";
-          this.form.uuid = result.info.uuid;
-          if(this.$refs.captcha)
-            this.$refs.captcha.src = result.info.data;
-        } else if (result.state == "error") {
-          this.$message({
-            type: "warning",
-            message: result.info,
-          });
-        } else {
-          this.$message({
-            type: "error",
-            message: "[ ERROR ] 服务器响应超时!",
-          });
-        }
-      });
-    },
-    //登录
-    login() {
-      this.$refs["form"].validate((valid) => {
-        if (valid) {
-          this.$axios.post("api/login", this.form).then((result) => {
-            if (result.state == "success") {
-              this.$store.commit("upState", {
-                key: "user",
-                val: result.info,
-              });
-              this.$store.commit("upState", {
-                key: "token",
-                val: result.token,
-              });
-              this.$router.push("/home");
-            } else if (result.state == "error") {
-              this.$message({
-                type: "warning",
-                message: result.info,
-              });
-            } else {
-              this.$message({
-                type: "error",
-                message: "[ ERROR ] 服务器响应超时!",
-              });
-            }
-          });
-        }
-      });
-    },
-    //获取运行数据
-    getRunData() {
-      this.$axios.post("api/runData").then((result) => {
-        if (result.state == "success") {
-          this.$store.commit("upState", {
-            key: "sys",
-            val: result.info.sys,
-          });
-          this.$store.commit("upState", {
-            key: "base.ver",
-            val: result.info.ver,
-          });
-          if (result.info.login == true) {
-            this.$router.push("/home");
-          }
-        } else if (result.state == "error") {
-          this.$message({
-            type: "warning",
-            message: result.info,
-          });
-        } else {
-          this.$message({
-            type: "error",
-            message: "[ ERROR ] 服务器响应超时!",
-          });
-        }
-      });
-    },
-  },
+	name: "Login",
+	data() {
+		return {
+			form: {
+				user: "",
+				pwd: "",
+				uuid: "",
+			},
+			rules: {
+				user: {
+					required: true,
+					message: "请输入用户账号|手机号",
+					trigger: "blur",
+				},
+				pwd: {
+					required: true,
+					message: "请输入用户密码",
+					trigger: "blur",
+				},
+			},
+		};
+	},
+	created() {
+		//获取运行数据
+		this.getCaptcha();
+		this.getRunData();
+	},
+	computed: {
+		store() {
+			return this.$store.state;
+		},
+	},
+	methods: {
+		getCaptcha() {
+			this.$axios.post("api/captcha", this.form).then((result) => {
+				if (result.state == "success") {
+					this.form.code = "";
+					this.form.uuid = result.info.uuid;
+					if (this.$refs.captcha) this.$refs.captcha.src = result.info.data;
+				} else if (result.state == "error") {
+					this.$message({
+						type: "warning",
+						message: result.info,
+					});
+				} else {
+					this.$message({
+						type: "error",
+						message: "[ ERROR ] 服务器响应超时!",
+					});
+				}
+			});
+		},
+		//登录
+		login() {
+			this.$refs["form"].validate((valid) => {
+				if (valid) {
+					this.$axios.post("api/login", this.form).then((result) => {
+						if (result.state == "success") {
+							this.$store.commit("upState", {
+								key: "user",
+								val: result.info,
+							});
+							this.$store.commit("upState", {
+								key: "token",
+								val: result.token,
+							});
+							this.$router.push("/home");
+						} else if (result.state == "error") {
+							this.$message({
+								type: "warning",
+								message: result.info,
+							});
+						} else {
+							this.$message({
+								type: "error",
+								message: "[ ERROR ] 服务器响应超时!",
+							});
+						}
+					});
+				}
+			});
+		},
+		//获取运行数据
+		getRunData() {
+			this.$axios.post("api/runData").then((result) => {
+				if (result.state == "success") {
+					this.$store.commit("upState", {
+						key: "sys",
+						val: result.info.sys,
+					});
+					this.$store.commit("upState", {
+						key: "base.ver",
+						val: result.info.ver,
+					});
+					if (result.info.login == true) {
+						this.$router.push("/home");
+					}
+				} else if (result.state == "error") {
+					this.$message({
+						type: "warning",
+						message: result.info,
+					});
+				} else {
+					this.$message({
+						type: "error",
+						message: "[ ERROR ] 服务器响应超时!",
+					});
+				}
+			});
+		},
+	},
 };
 </script>
 <style scoped>
